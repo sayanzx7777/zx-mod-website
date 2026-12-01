@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZX_MOD Admin Panel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b10;color:white;font-family:Arial,sans-serif}
+header{background:#151923;padding:20px;border-bottom:1px solid #303746}
+h1{margin:0;color:#ff3030}
+header p{color:#aaa;margin-bottom:0}
+main{padding:20px;max-width:900px;margin:auto}
+.card{background:#151923;border:1px solid #303746;border-radius:14px;padding:20px;margin-bottom:18px}
+h2{font-size:19px;margin-top:0}
+input,textarea,button{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #394253;background:#0d1119;color:white}
+button{background:#e92735;border:0;font-weight:bold;cursor:pointer}
+button:hover{background:#bd1d29}
+.stat{font-size:28px;color:#ff4545;font-weight:bold}
+.file{border-top:1px solid #333;padding:12px 0;overflow-wrap:anywhere}
+.small{color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>ZX_MOD</h1>
+<p>Gaming Files | Admin Dashboard</p>
+</header>
+<main>
+<div class="card">
+<h2>Dashboard Overview</h2>
+<div class="stat" id="total">0</div>
+<p class="small">Files selected in this session</p>
+</div>
+
+<div class="card">
+<h2>Upload New File</h2>
+<form id="uploadForm">
+<input id="fileName" placeholder="File name" required>
+<textarea id="description" placeholder="File description"></textarea>
+<input id="file" type="file" required>
+<button type="submit">ADD FILE</button>
+</form>
+<p class="small">Demo mode: files are only previewed in this browser. Online storage will be connected next.</p>
+</div>
+
+<div class="card">
+<h2>Manage Files</h2>
+<div id="files">No files added yet.</div>
+</div>
+</main>
+<script>
+let items=[];
+const form=document.getElementById('uploadForm');
+form.addEventListener('submit',function(e){
+e.preventDefault();
+const f=document.getElementById('file').files[0];
+if(!f)return;
+items.push({
+name:document.getElementById('fileName').value,
+description:document.getElementById('description').value,
+file:f.name,
+size:(f.size/1024/1024).toFixed(2)+' MB'
+});
+render();
+form.reset();
+});
+function render(){
+document.getElementById('total').textContent=items.length;
+const area=document.getElementById('files');
+area.innerHTML='';
+if(!items.length){area.textContent='No files added yet.';return;}
+items.forEach((item,i)=>{
+const div=document.createElement('div');
+div.className='file';
+const title=document.createElement('b');
+title.textContent=item.name;
+const details=document.createElement('p');
+details.className='small';
+details.textContent=item.file+' | '+item.size+' | '+item.description;
+const del=document.createElement('button');
+del.textContent='DELETE';
+del.onclick=()=>{items.splice(i,1);render();};
+div.append(title,details,del);
+area.appendChild(div);
+});
+}
+</script>
+</body>
+</html>
